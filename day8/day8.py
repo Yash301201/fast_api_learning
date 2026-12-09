@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import Annotated,Literal
 import os
 
-path = load_dotenv(Path(__file__).resolve().parent / ".env")
+path = load_dotenv(Path(__file__).resolve().parent.parent / ".env",override=True)
+print(path)
 # if not env_file.is_file():
 #     raise SystemExit(f".env file is not found at {env_file}")
 # config = load_dotenv(env_file)
