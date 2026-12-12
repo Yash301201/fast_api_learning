@@ -23,6 +23,29 @@ INSERT into categories(name) values('Electronics'),('fashion shop'),('Furniture'
 select * from categories;
 select id, name from categories ORDER BY id;
 
+UPDATE products AS p
+JOIN categories AS c
+    ON c.name = 'Electronics'
+SET p.category_id = c.id
+WHERE p.name IN ('monitor','wireless mouse pro', 'gaming mouse','apple','ear phones ','USB-C cable');
+COMMIT;
+
+UPDATE products AS p
+JOIN categories AS c
+    ON c.name = 'fashion shop'
+SET p.category_id = c.id
+WHERE p.name ='Suits';
+COMMIT;
+
+UPDATE products AS p
+JOIN categories AS c
+    ON c.name = 'Furniture'
+SET p.category_id = c.id
+WHERE p.name IN ('Laptop stand');
+COMMIT;
+
+select * from products;
+select * from categories;
 SHOW TABLES;
 DESC PRODUCTS;
 select * from products;
