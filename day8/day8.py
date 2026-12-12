@@ -20,6 +20,7 @@ class ProductInput(BaseModel):
     name : ProductName
     price: Price
     stock:Stock
+    # category_id:int|None=Field(default=None,ge=1)
 class Product(ProductInput):
     id:int
 class ProductPatch(BaseModel):
@@ -130,6 +131,78 @@ def list_products(db:Database,
 def get_product(product_id:int,db:Database):
     with db.cursor(dictionary=True) as cursor:
         return find_product(cursor,product_id)
+@app.post("/products", response_model=CatlogProduct, status_code=201)
+def create_product(data: ProductInput, db: Database):
+    try:
+        with db.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """
+                INSERT INTO products (name, price, stock)
+                VALUES (%s, %s, %s)
+                """,
+                (data.name, data.price, data.stock),
+            )
+            product_id = cursor.lastrowid
+
+        db.commit()
+
+        with db.cursor(dictionary=True) as cursor:
+            return find_product(cursor, product_id)
+
+    except mysql.connector.Error as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not create product",
+        ) from exc
+def save_products(product_id:int,changes:dict,db:Database) -> Product:
+    try:
+        with db.cursor(dictionary=True,buffered=True) as cursor:
+            cursor.execute("""SELECT id,name,price,stock 
+                            FROM PRODUCTS
+                            WHERE id = %s 
+                            FOR UPDATE""",(product_id,),)
+            current = cursor.fetchone()
+            if current is None:
+                raise HTTPException(status_code=404,
+                                    detail="Product Not Found")
+            updated = Product.model_validate({**current,**changes})
+            cursor.execute(
+                """UPDATE products
+                SET name = %s,price=%s,stock=%s
+                WHERE ID=%s""",(updated.name,updated.price,updated.stock,product_id),
+            )
+        db.commit()
+        return updated
+    except (mysql.connector.Error,HTTPException):
+        db.rollback()
+        raise
+@app.put('/products/{product_id}',response_model=Product)
+def replace_product(product_id:int,data:ProductInput,db:Database):
+    return save_products(product_id,data.model_dump(),db)
+@app.patch('/products/{product_id}',response_model=ProductInput)
+def update_product(product_id:int,data:ProductInput,db:Database):
+    changes = data.model_dump(exclude_unset=True)
+    # if not changes:
+    #     raise HTTPException(status_code=422,detail="Send atleast one field")
+    # if any(value is None for value in changes.values()):
+    #     raise HTTPException(status_code = 422,
+    #                         detail="Omit field which you want to keep.updated fields cannot be null"
+    #     )
+    return save_products(product_id,changes,db)
+@app.delete('/products/{product_id}',status_code=204)
+def delete_products(product_id:int,db:Database):
+    try:
+        with db.cursor() as cursor:
+            cursor.execute("DELETE FROM products where id=%s",(product_id,))
+            if cursor.rowcount == 0:
+                raise HTTPException(status_code=404,
+                                    detail="Product not found")
+        db.commit()
+    except (mysql.connector.Error,HTTPException):
+        db.rollback()
+        raise
+    return Response(status_code=204)
 if __name__ == '__main__':
     import uvicorn
     uvicorn.run(app)
