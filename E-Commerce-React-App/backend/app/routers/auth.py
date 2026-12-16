@@ -4,10 +4,26 @@ from mysql.connector import Error,IntegrityError,errorcode
 from pydantic import BaseModel,Field,ConfigDict,EmailStr,StringConstraints
 from pwdlib import PasswordHash  #pip install pwdlib
 from database import Database
+import hmac
+import secrets
+import logging
+import os
+import smtplib
+import ssl
+from contextlib import contextmanager
+from datetime import datetime,timedelta,timezone
+from email.message import EmailMessage
 #Registration endpoint...
-router = APIRouter(prefix="/auth",tags=["Auth"])
-hasher = PasswordHash.recommended()
 
+router = APIRouter(prefix="/auth",tags=["Auth"])
+password_hasher = PasswordHash.recommended()
+logger = logging.getLogger("uvicorn.error")
+OTP_LIFETIME =  timedelta(minutes=5)
+OTP_RESEND_DELAY =  timedelta(seconds=60)
+OTP_MAX_ATTEMPTS  = 5
+SEND_OTP_RESPONSE =  {
+    'message':"If the account needs verification, a code will be sent "
+}
 class RegisterInput(BaseModel):
     model_config = ConfigDict(extra = "forbid")
     name: Annotated[str,
@@ -47,7 +63,7 @@ def register(user:RegisterInput,db:Database):
         if exec.errno == errorcode.ER_DUP_ENTRY:
             raise HTTPException(
                 status_code=409,
-                detail ="An account with this mail already exists"
+                detail ="An account with this e-mail already exists"
             ) from exec
     except Error:
         db.rollback()
