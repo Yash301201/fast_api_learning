@@ -77,7 +77,7 @@ def hash_otp(user_id:int,otp:str)->str:
         )
     return hmac.digest(
         secret.encode("utf-8"),
-        f"{user_id}:{otp}".encode("utf-8"),"
+        f"{user_id}:{otp}".encode("utf-8"),
         "sha256").hex()
 #Define send OTP function
 def send_opt_email(email:str,otp:str):
