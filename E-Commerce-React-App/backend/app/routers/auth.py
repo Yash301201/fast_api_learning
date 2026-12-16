@@ -39,6 +39,19 @@ class RegisteredUser(BaseModel):
     name : str
     email : EmailStr
     is_verified : bool
+class SendOTPInput(BaseModel):
+    email:EmailStr
+class VerifyOTP(BaseModel):
+    email:EmailStr
+    otp:str=Field(pattern=r"^[0-9]{6}$")
+class UserOutput(BaseModel):
+    id:int
+    name:str
+    email:EmailStr
+    is_verified:bool
+class LogingInput(BaseModel):
+    email:EmailStr
+    password:str=Field(min_length=1,max_length=100)
 
 @router.post("/register",response_model=RegisteredUser,
              status_code=201)
