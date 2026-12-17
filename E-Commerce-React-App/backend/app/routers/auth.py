@@ -160,7 +160,7 @@ def send_otp(payload:SendOTPInput,db:Database):
             return SEND_OTP_RESPONSE
         otp = f"{secrets.randbelow(1_000_000):06d}"
         cursor.execute(
-    """
+    """  
     UPDATE users
     SET otp_hash=%s,
         otp_sent_at=%s,
@@ -183,3 +183,55 @@ def send_otp(payload:SendOTPInput,db:Database):
                 detail="Could not send verification mail"
             ) from error
     return SEND_OTP_RESPONSE
+@router.post('/verify-otp')
+def verify_otp(payload:VerifyOTP,db:Database):
+    email = str(payload.email).lower()
+    with transaction(db) as cursor:
+        cursor.execute(
+            """SELECT id,is_verified,otp_hash,otp_attempts,
+            otp_expires_at 
+            FROM users where email = %s FOR update""",(email,),
+        )
+        user = cursor.fetchone()
+        if user is None or user['is_verified'] or not user['otp_hash']:
+            raise HTTPException(
+                status_code=400,
+                detail='Invalid or Expired verification '
+            )
+        expires_at = user['otp_expires_at']
+        if expires_at is None or utc_now() >= expires_at:
+            raise HTTPException(
+                status_code=400,
+                detail='Code is expired,request a new one'
+            )
+        if user['otp_attempts'] >=OTP_MAX_ATTEMPTS:
+            raise HTTPException(
+                status_code=429,
+                detail='Too many attempts'
+            )
+        matches = hmac.compare_digest(
+            user['otp_hash'],
+            hash_otp(user['id'],payload.otp)
+        )
+        if matches:
+            cursor.execute(
+                """UPDATE USERS set is_verified = 1, otp_hash=Null,
+                otp_expires_At=Null,otp_attempts=0
+                where id=%s""",(user['id'],),
+            )
+        else:
+            cursor.execute(
+                """UPDATE USERS SET 
+                otp_attempst = otp_attempts + 1 where 
+                id = %s""",(user['id'],),
+            )
+    if not matches:
+        raise HTTPException(
+            status_code=400,
+            detail='Incorrect verification code'
+        )
+    return {'message':'Email verified Sucessfully',
+            'is_verfied':True}
+
+
+        
