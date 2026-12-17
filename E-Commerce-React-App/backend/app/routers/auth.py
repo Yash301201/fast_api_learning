@@ -160,9 +160,20 @@ def send_otp(payload:SendOTPInput,db:Database):
             return SEND_OTP_RESPONSE
         otp = f"{secrets.randbelow(1_000_000):06d}"
         cursor.execute(
-            """Update users set otp_hash=%s,otp_sent_at=%s,otp_expires_at=%s""",(hash_otp(user['id'],otp),now,
-                                                                                 now+OTP_LIFETIME,user['id'])
-        )
+    """
+    UPDATE users
+    SET otp_hash=%s,
+        otp_sent_at=%s,
+        otp_expires_at=%s
+    WHERE id=%s
+    """,
+    (
+        hash_otp(user['id'], otp),
+        now,
+        now + OTP_LIFETIME,
+        user['id']
+    )
+)
         try:
             send_opt_email(email,otp)
         except(OSError,ValueError) as error:
