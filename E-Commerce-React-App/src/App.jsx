@@ -1,13 +1,18 @@
+import { useState } from "react";
 import Navbar from "./components/Navbar";
 import AppRoutes from "./routes/AppRoutes";
 
 function App() {
+  const [user,setUser] = useState(null);
+  function handleLogout() {
+    setUser(null);
+  }
  return (
    <>
-     <Navbar />
+     <Navbar user={user} onLogout={handleLogout}/>
 
      <main>
-       <AppRoutes />
+       <AppRoutes setUser={setUser}/>
      </main>
    </>
  );
