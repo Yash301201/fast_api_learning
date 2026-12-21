@@ -13,33 +13,37 @@ const [category, setCategory] =
   const [sort, setSort] =
   useState("");
  useEffect(() => {
-   getProducts();
- }, []);
+    async function getProducts() {
+      try {
+        const { data } = await api.get("/products");
+        setProducts(data);
+      } catch (error) {
+        console.error("Could not load products:", error);
+      }
+    }
+     getProducts();
+  }, []);
 
- async function getProducts() {
-   try {
-     const response = await api.get(
-       "/products"
-     );
+ async function deleteProduct(id) {
+    await api.delete(`/products/${id}`);
 
-     setProducts(response.data);
-   } catch (error) {
-     console.log(error);
-   }
- }
+    setProducts((currentProducts) =>
+      currentProducts.filter((product) => product.id !== id)
+    );
+  }
 async function deleteProduct(id) {
 
  await api.delete(
    `/products/${id}`
  );
 
- setProducts(
-   products.filter(
-     product =>
-     product.id !== id
-   )
- );
-}
+setProducts((currentProducts) =>
+      currentProducts.filter((product) => product.id !== id)
+    );
+  }
+  const categoryOptions = [
+    ...new Set(products.map((product) => product.category).filter(Boolean)),
+  ].sort();
 
 const filteredProducts =
   products.filter(
@@ -66,24 +70,19 @@ const budgetMatch =
       );
     }
   );
-let finalProducts =
-  [...filteredProducts];
+ const finalProducts = [...filteredProducts];
+
 
 if (sort === "high") {
 
   finalProducts.sort(
     (a, b) =>
       b.rating - a.rating
-  );
+  ); }  else if (sort === "low") {
+    finalProducts.sort((a, b) => a.rating - b.rating);
+  }
 
-}
 
-if (sort === "low") {
-
-  finalProducts.sort(
-    (a, b) =>
-      a.rating - b.rating
-  );}
  return (
    <>
      <h1>Popular Products</h1>
@@ -158,6 +157,6 @@ if (sort === "low") {
      </div>
    </>
  );
-}
 
+}
 export default Products;
