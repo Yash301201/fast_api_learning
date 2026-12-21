@@ -1,4 +1,4 @@
-from fastapi import FastAPI,Request
+from fastapi import FastAPI,Request,HTTPException
 from database import Database
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
@@ -57,6 +57,18 @@ def get_products(db:Database):
             """SELECT id,name,brand,price,image,category,budget,rating from catalog_products order by id"""
         )
         return cursor.fetchall()
+@app.get('/products/{product_id}')
+def get_prdouct(product_id:int,db:Database):
+    with db.cursor(dictionary=True) as cursor:
+        cursor.execute(
+            """SELECT id,name,brand,price,image,category,budget,rating from catalog_products where id=%s""",(product_id,),  
+        )
+        product = cursor.fetchone()
+    if product is None:
+        raise HTTPException(
+            status_code=404,detail='Products not found'
+        )
+    return product
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app)
