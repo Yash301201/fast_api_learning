@@ -27,10 +27,22 @@ ALTER TABLE users
     ADD COLUMN otp_sent_at DATETIME NULL,
     ADD COLUMN otp_attempts INT UNSIGNED NOT NULL DEFAULT 0;
 -- ADD COLUMN name VARCHAR(50) NOT NULL;
-
-describe users ;
+INSERT INTO catalog_products
+(name, brand, price, image, category, budget, rating)
+VALUES
+(
+    'Premium glass',
+    'glass',
+    25500,
+    'https://images.unsplash.com/photo-1514651029128-173d2e6ea851?q=80&w=685&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    'ceremics',
+    'Premium',
+    4
+);
+-- describe users ;
 SHOW COLUMNS FROM users;
 show tables;
+DESC catalog_products;
 select count(*) from users;
 select * from users;
 select * from catalog_products;
