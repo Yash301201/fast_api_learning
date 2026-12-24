@@ -8,7 +8,7 @@ export default function ProductDetails() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [error, setError] = useState("");
-
+  const dispatch = useDispatch();
   useEffect(() => {
     let active = true;
 
@@ -44,8 +44,7 @@ export default function ProductDetails() {
   }
 
   if (!product) return <p>Loading product…</p>;
-  <button type="button"
-  className="view-btn" onClick={()=>dispatchEvent(addToCart(product))}>ADD to cart</button>
+  
 
   return (
     <div className="details">
@@ -56,6 +55,13 @@ export default function ProductDetails() {
       <p>Rating: {product.rating}</p>
       <p>₹{Number(product.price).toFixed(2)}</p>
       <Link to="/products">Back to products</Link>
+      <button
+  type="button"
+  className="view-btn"
+  onClick={() => dispatch(addToCart(product))}
+>
+  Add to cart
+</button>
     </div>
   );
 }
