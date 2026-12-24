@@ -1,32 +1,25 @@
 import { useState } from "react";
-import {Link, useLocation, useNavigate} from 'react-router-dom';
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../services/api";
 
-export default function Login({setUser}) {
-
+export default function Login({ setUser }) {
   const navigate = useNavigate();
-  const {state} = useLocation();
+  const { state } = useLocation();
   const [email, setEmail] = useState(state?.email ?? "");
-  const [error,setError] = useState("");
-  const [saving,setSaving] = useState(false);
-    useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   async function handleSubmit(event) {
-
     event.preventDefault();
 
-    const {password} = Object.fromEntries(
+    const { password } = Object.fromEntries(
       new FormData(event.currentTarget)
     );
 
     setError("");
-    setSaving("");
+    setSaving(true);
+
     try {
-      const { data: user } = await api.post("/auth/login", {
-        email: email.trim(),
-        password,
-      });
-      try {
       const { data: user } = await api.post("/auth/login", {
         email: email.trim(),
         password,
@@ -102,5 +95,3 @@ export default function Login({setUser}) {
     </div>
   );
 }
-
-export default Login;

@@ -39,9 +39,6 @@ async def validation_error(request:Request,
         return JSONResponse(status_code=402,
                             content={"detail":detail})
     return await request_validation_exception_handler(request,exec)
-
-
-
 @app.get("/test-db")
 def test_db(db:Database):
     cursor = db.cursor()
@@ -49,7 +46,6 @@ def test_db(db:Database):
     result = cursor.fetchone()
     return {"status":"Connected to MYSQL",
             "result":result}
-
 @app.get('/products')
 def get_products(db:Database):
     with db.cursor (dictionary=True) as cursor:

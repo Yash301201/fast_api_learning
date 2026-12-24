@@ -26,16 +26,6 @@ const [category, setCategory] = useState("All");
       currentProducts.filter((product) => product.id !== id)
     );
   }
-async function deleteProduct(id) {
-
- await api.delete(
-   `/products/${id}`
- );
-
-setProducts((currentProducts) =>
-      currentProducts.filter((product) => product.id !== id)
-    );
-  }
   const categoryOptions = [
     ...new Set(products.map((product) => product.category).filter(Boolean)),
   ].sort();
@@ -139,5 +129,4 @@ if (sort === "high") {
     </>
   );
 }
-
 export default Products;
